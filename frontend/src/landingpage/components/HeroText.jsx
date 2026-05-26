@@ -2,9 +2,10 @@ import { motion } from "framer-motion";
 import { ArrowRight } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { AnimatedShinyText } from "./magicui/animated-shiny-text";
+import { useI18n } from "@/lib/i18n";
 
 const HeroText = () => {
-  const words = ["Finance", "Investment", "Wealth", "Growth"];
+  const { t } = useI18n();
 
   return (
     <motion.div
@@ -24,7 +25,7 @@ const HeroText = () => {
           )}
         >
           <AnimatedShinyText className="inline-flex items-center justify-center px-4 py-1 transition ease-out text-white hover:text-neutral-300 hover:duration-300">
-            <span>✨ Introducing Oryn Finance</span>
+            <span>{t('landing.hero.badge')}</span>
             <ArrowRight className="ml-1 w-3 h-3 transition-transform duration-300 ease-in-out group-hover:translate-x-0.5" />
           </AnimatedShinyText>
         </motion.div>
@@ -34,9 +35,9 @@ const HeroText = () => {
           transition={{ duration: 0.8, delay: 0.2 }}
           className="text-4xl md:text-6xl lg:text-7xl font-bold text-white leading-tight"
         >
-          Oryn Finance – Prediction <br />
+          {t('landing.hero.title')} <br />
           <span className="text-transparent bg-clip-text bg-gradient-to-r from-lavender to-purple-400">
-            Markets on Stellar
+            {t('landing.hero.highlight')}
           </span>
         </motion.h1>
 
@@ -46,7 +47,7 @@ const HeroText = () => {
           transition={{ duration: 0.8, delay: 0.4 }}
           className="text-lg md:text-xl text-neutral-400 max-w-2xl leading-relaxed"
         >
-          Fast, low-fee, transparent prediction markets
+          {t('landing.hero.description')}
         </motion.p>
       </div>
 
@@ -62,7 +63,7 @@ const HeroText = () => {
             whileTap={{ scale: 0.95 }}
             className="px-8 py-4 text-white font-semibold rounded-lg bg-gradient-to-r from-lavender to-purple-600 hover:from-purple-600 hover:to-lavender transition-all duration-300 shadow-lg shadow-purple-500/50 w-full sm:w-auto"
           >
-            Launch App
+            {t('landing.hero.launch')}
           </motion.button>
         </a>
 
@@ -72,4 +73,3 @@ const HeroText = () => {
 };
 
 export default HeroText;
-

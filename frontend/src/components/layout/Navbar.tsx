@@ -5,21 +5,24 @@ import { WalletSelector } from '@/components/WalletSelector';
 import { WalletBalance } from '@/components/wallet/WalletBalance';
 import { CompactWalletBalance } from '@/components/wallet/CompactWalletBalance';
 import { useWallet } from '@/contexts/WalletContext';
+import { LanguageSwitcher } from '@/components/LanguageSwitcher';
+import { useI18n } from '@/lib/i18n';
 
 const navItems = [
-  { name: 'Home', path: '/' },
-  { name: 'Markets', path: '/markets' },
-  { name: 'Create', path: '/create' },
-  { name: 'About', path: '/about' },
-  { name: 'Leaderboard', path: '/leaderboard' },
-  { name: 'Analytics', path: '/analytics' },
-  { name: 'Governance', path: '/governance' },
+  { labelKey: 'nav.home', path: '/' },
+  { labelKey: 'nav.markets', path: '/markets' },
+  { labelKey: 'nav.create', path: '/create' },
+  { labelKey: 'nav.about', path: '/about' },
+  { labelKey: 'nav.leaderboard', path: '/leaderboard' },
+  { labelKey: 'nav.analytics', path: '/analytics' },
+  { labelKey: 'nav.governance', path: '/governance' },
 ];
 
 export function Navbar() {
   const location = useLocation();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const { isConnected } = useWallet();
+  const { t } = useI18n();
 
   return (
     <>
@@ -42,13 +45,14 @@ export function Navbar() {
                   location.pathname === item.path ? 'text-primary' : 'text-neutral-400'
                 }`}
               >
-                {item.name}
+                {t(item.labelKey)}
               </Link>
             ))}
           </div>
 
           {/* Wallet Section */}
           <div className="flex gap-2 items-center flex-shrink-0">
+            <LanguageSwitcher />
             {isConnected && (
               <>
                 <div className="hidden lg:block">
@@ -75,7 +79,7 @@ export function Navbar() {
         <div className="fixed inset-0 z-[60] bg-black/95 backdrop-blur-xl animate-fade-in">
           <div className="flex flex-col h-full">
             <div className="flex items-center justify-between px-6 py-6 border-b border-white/10">
-              <span className="text-xl font-bold">Menu</span>
+              <span className="text-xl font-bold">{t('nav.menu')}</span>
               <button onClick={() => setMobileMenuOpen(false)} className="p-2 text-white">
                 <X className="w-6 h-6" />
               </button>
@@ -96,11 +100,14 @@ export function Navbar() {
                     }`}
                   onClick={() => setMobileMenuOpen(false)}
                 >
-                  {item.name}
+                  {t(item.labelKey)}
                 </Link>
               ))}
               
               <div className="mt-8">
+                <div className="mb-4 flex justify-center">
+                  <LanguageSwitcher />
+                </div>
                 <WalletSelector />
               </div>
             </div>

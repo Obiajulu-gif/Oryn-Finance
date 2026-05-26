@@ -1,5 +1,5 @@
 import { useState, useMemo, useEffect } from 'react';
-import { Search, Filter, SortAsc, RefreshCw, TrendingUp, WifiOff } from 'lucide-react';
+import { Search, SortAsc, RefreshCw, TrendingUp, WifiOff } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { Layout } from '@/components/layout/Layout';
 import { MarketCard } from '@/components/markets/MarketCard';
@@ -9,11 +9,27 @@ import { Badge } from '@/components/ui/badge';
 import { apiService } from '@/services/apiService';
 import { Market } from '@/data/mockData';
 import { useOffline } from '@/hooks/useOffline';
+import { useI18n } from '@/lib/i18n';
 
 type SortOption = 'volume' | 'newest' | 'ending';
 
-const categories = ['All', 'Crypto', 'Sports', 'Politics', 'Entertainment', 'Technology', 'Economics', 'Other'];
-const statusFilters = ['All', 'Active', 'Resolved', 'Trending'];
+const categories = [
+  { value: 'All', labelKey: 'markets.category.all' },
+  { value: 'Crypto', labelKey: 'markets.category.crypto' },
+  { value: 'Sports', labelKey: 'markets.category.sports' },
+  { value: 'Politics', labelKey: 'markets.category.politics' },
+  { value: 'Entertainment', labelKey: 'markets.category.entertainment' },
+  { value: 'Technology', labelKey: 'markets.category.technology' },
+  { value: 'Economics', labelKey: 'markets.category.economics' },
+  { value: 'Other', labelKey: 'markets.category.other' },
+];
+
+const statusFilters = [
+  { value: 'All', labelKey: 'markets.status.all' },
+  { value: 'Active', labelKey: 'markets.status.active' },
+  { value: 'Resolved', labelKey: 'markets.status.resolved' },
+  { value: 'Trending', labelKey: 'markets.status.trending' },
+];
 
 // Demo markets data for fallback
 const demoMarkets: Market[] = [
@@ -63,6 +79,7 @@ export default function Markets() {
   const [error, setError] = useState<string | null>(null);
   const [isCached, setIsCached] = useState(false);
   const isOffline = useOffline();
+  const { t } = useI18n();
 
   const fetchMarkets = async () => {
     try {
@@ -152,7 +169,7 @@ export default function Markets() {
           <div className="mb-12">
             <h2 className="text-2xl font-bold mb-6 flex items-center gap-2">
               <TrendingUp className="w-6 h-6 text-primary" />
-              Trending Markets
+              {t('markets.trending')}
             </h2>
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
               {trendingMarkets.map((market) => (
@@ -166,11 +183,11 @@ export default function Markets() {
         <div className="mb-8">
           <div className="flex items-center justify-between mb-2">
             <h1 className="text-3xl md:text-4xl font-bold flex items-center gap-3">
-              Discover Markets
+              {t('markets.discover')}
               {isCached && (
                 <Badge variant="outline" className="text-xs border-warning/40 text-warning bg-warning/10 flex items-center gap-1">
                   <WifiOff className="w-3 h-3" />
-                  Cached
+                  {t('markets.cached')}
                 </Badge>
               )}
             </h1>
@@ -182,11 +199,11 @@ export default function Markets() {
               className="flex items-center gap-2 border-white/10 hover:bg-white/5 disabled:opacity-40"
             >
               <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`} />
-              {isOffline ? 'Offline' : 'Refresh'}
+              {isOffline ? t('markets.offline') : t('markets.refresh')}
             </Button>
           </div>
           <p className="text-muted-foreground">
-            Browse and trade on {markets.length} prediction markets
+            {t('markets.count', { count: markets.length })}
           </p>
         </div>
 
@@ -196,7 +213,7 @@ export default function Markets() {
             <div className="relative flex-1">
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-muted-foreground" />
               <Input
-                placeholder="Search by question or #tag..."
+                placeholder={t('markets.searchPlaceholder')}
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 className="pl-10 input-dark border-white/10 focus:border-primary/50"
@@ -205,13 +222,13 @@ export default function Markets() {
             <div className="flex flex-wrap gap-2">
               {categories.map((category) => (
                 <Button
-                  key={category}
+                  key={category.value}
                   variant="ghost"
                   size="sm"
-                  onClick={() => setSelectedCategory(category)}
-                  className={`tab-button ${selectedCategory === category ? 'active' : ''}`}
+                  onClick={() => setSelectedCategory(category.value)}
+                  className={`tab-button ${selectedCategory === category.value ? 'active' : ''}`}
                 >
-                  {category}
+                  {t(category.labelKey)}
                 </Button>
               ))}
             </div>
@@ -220,19 +237,19 @@ export default function Markets() {
             <div className="flex flex-wrap gap-2">
               {statusFilters.map((status) => (
                 <Button
-                  key={status}
+                  key={status.value}
                   variant="ghost"
                   size="sm"
-                  onClick={() => setSelectedStatus(status)}
-                  className={`tab-button ${selectedStatus === status ? 'active' : ''}`}
+                  onClick={() => setSelectedStatus(status.value)}
+                  className={`tab-button ${selectedStatus === status.value ? 'active' : ''}`}
                 >
-                  {status}
+                  {t(status.labelKey)}
                 </Button>
               ))}
             </div>
             <div className="flex items-center gap-2">
               <SortAsc className="w-4 h-4 text-muted-foreground" />
-              <span className="text-sm text-muted-foreground">Sort:</span>
+              <span className="text-sm text-muted-foreground">{t('markets.sort')}</span>
               {(['volume', 'newest', 'ending'] as SortOption[]).map((option) => (
                 <Button
                   key={option}
@@ -241,7 +258,7 @@ export default function Markets() {
                   onClick={() => setSortBy(option)}
                   className={`tab-button capitalize ${sortBy === option ? 'active' : ''}`}
                 >
-                  {option === 'ending' ? 'Ending Soon' : option}
+                  {t(`markets.sort.${option}`)}
                 </Button>
               ))}
             </div>
@@ -266,7 +283,7 @@ export default function Markets() {
         {!loading && filteredMarkets.length === 0 && (
           <div className="text-center py-20">
             <p className="text-muted-foreground text-lg">
-              {markets.length === 0 ? 'No markets available' : 'No markets found matching your criteria'}
+              {markets.length === 0 ? t('markets.empty') : t('markets.noMatches')}
             </p>
             {markets.length > 0 && (
               <Button 
@@ -278,7 +295,7 @@ export default function Markets() {
                   setSelectedStatus('All');
                 }}
               >
-                Clear filters
+                {t('markets.clearFilters')}
               </Button>
             )}
           </div>
@@ -288,7 +305,7 @@ export default function Markets() {
         <div className="fixed bottom-6 right-6 z-50">
           <Link to="/market/openai-gpt5-2026">
             <Button className="bg-primary text-white hover:bg-primary/90 shadow-lg px-6 py-6 h-auto rounded-full">
-              🚀 Test Market Detail
+              {t('markets.testDetail')}
             </Button>
           </Link>
         </div>
