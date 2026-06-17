@@ -7,6 +7,35 @@ import {
   rankYieldOpportunities,
   sortYieldOpportunities,
 } from '@/lib/yieldComparison';
+import { yieldComparisonService } from '@/services/yieldComparisonService';
+
+class MemoryStorage implements Storage {
+  private data = new Map<string, string>();
+
+  get length() {
+    return this.data.size;
+  }
+
+  clear() {
+    this.data.clear();
+  }
+
+  getItem(key: string) {
+    return this.data.get(key) ?? null;
+  }
+
+  key(index: number) {
+    return Array.from(this.data.keys())[index] ?? null;
+  }
+
+  removeItem(key: string) {
+    this.data.delete(key);
+  }
+
+  setItem(key: string, value: string) {
+    this.data.set(key, value);
+  }
+}
 
 const opportunities: YieldOpportunity[] = [
   {
@@ -135,5 +164,24 @@ describe('yield comparison engine', () => {
       score: ranked[0].score,
       capturedAt: '2026-06-17T11:00:00.000Z',
     });
+  });
+
+  it('persists and clears historical snapshots through the service', () => {
+    const storage = new MemoryStorage();
+    const ranked = rankYieldOpportunities(opportunities);
+
+    const persisted = yieldComparisonService.persistSnapshot(ranked, storage);
+
+    expect(persisted).toHaveLength(3);
+    expect(storage.getItem(yieldComparisonService.historyKey)).toBeTruthy();
+    expect(yieldComparisonService.getHistory(storage)).toHaveLength(3);
+    expect(yieldComparisonService.getHistory(storage)[0]).toMatchObject({
+      opportunityId: ranked[0].id,
+      score: ranked[0].score,
+    });
+
+    yieldComparisonService.clearHistory(storage);
+
+    expect(yieldComparisonService.getHistory(storage)).toEqual([]);
   });
 });
