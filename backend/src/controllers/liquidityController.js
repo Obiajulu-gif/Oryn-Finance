@@ -20,7 +20,30 @@ class LiquidityController {
         Market.countDocuments(filter),
       ]);
 
-      const pools = markets.map((m) => LiquidityController._buildPoolMetrics(m));
+      const marketIds = markets.map((market) => market.marketId);
+      const since = new Date(Date.now() - 24 * 60 * 60 * 1000);
+      const volumeByMarket = marketIds.length
+        ? await Trade.aggregate([
+            {
+              $match: {
+                marketId: { $in: marketIds },
+                status: 'confirmed',
+                timestamp: { $gte: since },
+              },
+            },
+            { $group: { _id: '$marketId', volume: { $sum: '$totalCost' } } },
+          ])
+        : [];
+      const dailyVolume = new Map(
+        volumeByMarket.map((entry) => [String(entry._id), entry.volume || 0]),
+      );
+      const pools = markets.map((market) => ({
+        ...LiquidityController._buildPoolMetrics(market),
+        apy: LiquidityController._estimateAPYFromVolume(
+          market,
+          dailyVolume.get(String(market.marketId)) || 0,
+        ),
+      }));
 
       res.json({
         success: true,
@@ -140,17 +163,20 @@ class LiquidityController {
   }
 
   static _estimateAPY(market, trades) {
-    if (!trades.length) return { estimatedAPY: 0, feeAPY: 0, tradingAPY: 0 };
-
-    const liquidity = market.initialLiquidity || 1000;
     const now = Date.now();
     const dayMs = 24 * 60 * 60 * 1000;
 
-    // Estimate daily fees from recent trades (0.3% fee assumption)
     const last24hVolume = trades
       .filter((t) => now - new Date(t.timestamp).getTime() < dayMs)
       .reduce((sum, t) => sum + (t.totalCost || 0), 0);
 
+    return LiquidityController._estimateAPYFromVolume(market, last24hVolume);
+  }
+
+  static _estimateAPYFromVolume(market, last24hVolume) {
+    const liquidity = market.initialLiquidity || 1000;
+
+    // Estimate daily fees from recent trades (0.3% fee assumption)
     const dailyFees = last24hVolume * 0.003;
     const feeAPY = liquidity > 0 ? (dailyFees / liquidity) * 365 * 100 : 0;
 
